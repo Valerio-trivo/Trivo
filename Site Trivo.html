@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Trivo — Marketplace de eBooks</title>
+<style>
+:root{
+  --bg:#0f1113; --surface:#111316; --card:#1f2226; --muted:#9aa3ab; --accent:#00adb5;
+  --glass: rgba(255,255,255,0.03); --radius:12px; --maxw:1200px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Inter,system-ui,Roboto,Arial,"Helvetica Neue",sans-serif;
+  background:linear-gradient(180deg,#070809 0%, #0f1113 100%); color:#e6eef3;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; scroll-behavior:smooth;
+}
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:linear-gradient(90deg, rgba(0,0,0,0.6), rgba(18,18,20,0.6));backdrop-filter: blur(6px);border-bottom:1px solid rgba(255,255,255,0.03)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:44px}
+.brand .title{font-weight:900}
+nav{display:flex;align-items:center;gap:18px}
+nav a{color:var(--muted);text-decoration:none;font-weight:700}
+nav a:hover{color:var(--accent)}
+.hero{padding:64px 20px;text-align:center;background-image:url('https://images.unsplash.com/photo-1555949963-aa79dcee981c?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=');background-size:cover;background-position:center;position:relative}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(11,12,13,0.6), rgba(7,8,9,0.8));}
+.hero .inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:0 16px}
+.hero h1{font-size:40px;margin-bottom:6px}
+.hero p{color:rgba(230,238,243,0.9)}
+.wrap{max-width:var(--maxw);margin:28px auto;padding:0 16px}
+.section{padding:28px 0}
+h2{font-size:22px;color:#f0f7fa;margin-bottom:12px}
+.controls{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.search{flex:1;display:flex;gap:8px}
+.search input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:#0f1113;color:#eaf6f7}
+.select, .sort{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:#0f1113;color:#eaf6f7}
+.btn-primary{background:var(--accent);color:#051516;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:800}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:10px;color:var(--muted);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.02);padding:12px;border-radius:var(--radius);display:flex;flex-direction:column;gap:10px;transition:transform .18s ease, box-shadow .18s ease}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,173,181,0.06)}
+.cover{height:220px;border-radius:8px;overflow:hidden;background:#0c0d0e;display:flex;align-items:center;justify-content:center}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.title{font-weight:800;color:#fff}
+.subtitle{font-size:13px;color:var(--muted)}
+.price{font-weight:900;color:var(--accent);font-size:16px}
+.actions{display:flex;gap:8px;margin-top:auto}
+.form{display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:start;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+.form .full{grid-column:1/-1}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:#151617;color:#eaf6f7;font-size:14px}
+textarea{min-height:120px}
+.preview{border:1px dashed rgba(255,255,255,0.03);padding:12px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));color:var(--muted)}
+.vermais{display:flex;justify-content:center;margin-top:18px}
+.toggle-btn{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03);padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.toggle-btn.active{background:rgba(0,173,181,0.07);color:var(--accent);border-color:rgba(0,173,181,0.18)}
+.cart-toggle{position:fixed;right:18px;bottom:18px;z-index:120;background:linear-gradient(180deg,var(--accent),#018988);color:#051516;padding:10px 12px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.5);cursor:pointer;font-weight:800;display:flex;gap:10px;align-items:center}
+.cart-count{background:#051516;color:var(--accent);padding:4px 8px;border-radius:999px;font-weight:900;font-size:13px}
+.drawer{position:fixed;right:0;top:0;height:100vh;width:380px;background:#0f1113;border-left:1px solid rgba(255,255,255,0.03);transform:translateX(100%);transition:transform .28s ease;z-index:110;padding:16px;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.cart-items{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px}
+.cart-item{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,0.01);padding:8px;border-radius:8px}
+.cart-item img{width:56px;height:80px;object-fit:cover;border-radius:6px}
+.cart-item .info{flex:1}
+.remove{background:transparent;color:var(--muted);border:0;cursor:pointer;font-weight:700}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.62);display:none;align-items:center;justify-content:center;z-index:130;padding:18px}
+.modal{width:min(960px,98%);background:linear-gradient(180deg,#0f1314,#0b0d0e);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03);color:#e9f6f7}
+.modal .content{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal img{width:100%;height:420px;object-fit:cover;border-radius:8px}
+.modal h3{margin:0 0 6px 0}
+.orders-modal{width:min(820px,98%);max-height:90vh;overflow:auto;background:#0e1112;border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+.empty{padding:18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));border:1px dashed rgba(255,255,255,0.03);color:var(--muted);text-align:center}
+footer{padding:20px;text-align:center;color:var(--muted);border-top:1px solid rgba(255,255,255,0.02);margin-top:40px}
+@media (max-width:880px){.form{grid-template-columns:1fr}.modal .content{grid-template-columns:1fr}.drawer{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="Imagem do WhatsApp de 2025-07-29 à(s) 10.28.55_c6d2414d.jpg" alt="Trivo logo">
+    <div class="title">Trivo</div>
+  </div>
+  <nav>
+    <a href="#comprar">Comprar</a>
+    <a href="#vender">Vender</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#" id="openOrdersNav" style="color:var(--muted);font-weight:700">Pedidos</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="inner">
+    <h1>O marketplace tecnológico para eBooks</h1>
+    <p>Publique, organize e venda seus eBooks — vetrina que redireciona para checkouts externos.</p>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- Comprar -->
+  <section id="comprar" class="section">
+    <h2>eBooks à Venda</h2>
+    <div class="controls">
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="Pesquisar eBooks...">
+        <select id="categoryFilter" class="select">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+      <select id="sortSelect" class="sort" title="Ordenar">
+        <option value="recent">Mais recentes</option>
+        <option value="price_asc">Preço ↑</option>
+        <option value="price_desc">Preço ↓</option>
+      </select>
+      <button id="clearFilters" class="btn-ghost">Limpar</button>
+    </div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="emptyMsg" class="empty" style="display:none;margin-top:12px">Nenhum eBook disponível. Publique seu eBook na seção "Vender".</div>
+    <div class="vermais" id="verMaisWrap" style="display:none;margin-top:10px"><button id="btnToggleMore" class="toggle-btn"><span id="btnArrow">Ver mais ⬇️</span></button></div>
+  </section>
+
+  <!-- Vender -->
+  <section id="vender" class="section">
+    <h2>Publique Seu eBook</h2>
+    <form id="formVender" class="form" autocomplete="off">
+      <div>
+        <label for="titulo">Nome do eBook</label>
+        <input id="titulo" required placeholder="Ex: O Poder da Mente">
+      </div>
+      <div>
+        <label for="autor">Autor</label>
+        <input id="autor" required placeholder="Ex: João da Silva">
+      </div>
+      <div class="full">
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" required placeholder="Resumo ou sinopse..."></textarea>
+      </div>
+      <div>
+        <label for="categoria">Categoria</label>
+        <select id="categoria" required>
+          <option value="">Selecione...</option>
+          <option>Ficção</option>
+          <option>Autoajuda</option>
+          <option>Negócios</option>
+          <option>Tecnologia</option>
+          <option>Culinária</option>
+          <option>Outros</option>
+        </select>
+      </div>
+      <div>
+        <label for="paginas">Número de páginas</label>
+        <input id="paginas" type="number" min="1" placeholder="Ex: 220">
+      </div>
+      <div>
+        <label for="ano">Ano de publicação</label>
+        <input id="ano" type="number" min="1900" max="2099" placeholder="Ex: 2025">
+      </div>
+      <div>
+        <label for="preco">Preço (R$)</label>
+        <input id="preco" type="number" step="0.01" required placeholder="Ex: 29.90">
+      </div>
+      <div>
+        <label for="imagem">URL da imagem da capa</label>
+        <input id="imagem" type="url" required placeholder="https://exemplo.com/capa.jpg">
+      </div>
+      <div class="full">
+        <label for="productLink">🔗 Link do produto (checkout externo)</label>
+        <input id="productLink" type="url" placeholder="https://sualoja.com/checkout/123" required>
+      </div>
+      <div class="full" style="display:flex;gap:10px;align-items:flex-start">
+        <div style="flex:1">
+          <div class="preview" id="previewBox">Pré-visualização do card aparecerá aqui ao preencher os campos.</div>
+        </div>
+        <div style="width:220px;display:flex;flex-direction:column;gap:8px;align-items:stretch">
+          <button id="btnPreview" type="button" class="btn-primary">Pré-visualizar</button>
+          <button type="submit" class="btn-primary">Publicar eBook</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- Sobre -->
+  <section id="sobre" class="section">
+    <h2>Sobre a Trivo</h2>
+    <p style="max-width:900px;color:var(--muted)">A <strong>Trivo</strong> conecta autores independentes a leitores. Essa versão é um protótipo que roda totalmente no navegador: anúncios e histórico são salvos no localStorage. O fluxo de pagamento é externo — o comprador é redirecionado para o checkout que o vendedor configurou.</p>
+  </section>
+
+</main>
+
+<button class="cart-toggle" id="openCart" title="Abrir carrinho">🛒 Carrinho <span class="cart-count" id="cartCount">0</span></button>
+<aside class="drawer" id="cartDrawer" aria-hidden="true">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <h3>Seu Carrinho</h3>
+    <button id="closeCart" class="btn-ghost">Fechar ✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="total"><div style="color:var(--muted)">Total</div><div id="cartTotal">R$ 0,00</div></div>
+  <button id="checkoutBtn" class="btn-primary">Finalizar compra</button>
+</aside>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal">
+    <div class="content">
+      <img id="modalImg" src="">
+      <div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalAuthor"></p>
+        <p id="modalDescription"></p>
+        <p id="modalPrice"></p>
+        <a id="modalLink" target="_blank" class="btn-primary">Comprar Agora</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ordersBackdrop">
+  <div class="orders-modal" id="ordersModal">
+    <h3>Pedidos Realizados</h3>
+    <div id="ordersList"></div>
+    <button id="closeOrders" class="btn-ghost" style="margin-top:12px">Fechar</button>
+  </div>
+</div>
+
+<footer>
+  © 2025 Trivo. Todos os direitos reservados.
+</footer>
+
+<script>
+// --- Constantes de localStorage
+const LS = {PRODUCTS:'trivo_products', CART:'trivo_cart', ORDERS:'trivo_orders', LOGGED:'trivo_logged_user'};
+
+// --- Verificar login
+const loggedUser = JSON.parse(localStorage.getItem(LS.LOGGED));
+if(!loggedUser){
+  window.location.href = 'login.html';
+}
+const isAdmin = loggedUser?.email==='trivoebo@gmail.com'||loggedUser?.email==='pedroscarparivalerio@gmail.com';
+
+// --- Produtos
+let products = JSON.parse(localStorage.getItem(LS.PRODUCTS))||[];
+let cart = JSON.parse(localStorage.getItem(LS.CART))||[];
+let orders = JSON.parse(localStorage.getItem(LS.ORDERS))||[];
+
+// --- Funções utilitárias
+function save(key,val){localStorage.setItem(key,JSON.stringify(val))}
+function formatPrice(p){return 'R$ '+Number(p).toFixed(2).replace('.',',')}
+
+// --- Criar card
+function createCard(p){
+  const art = document.createElement('div'); art.className='card';
+  const cover = document.createElement('div'); cover.className='cover';
+  const img = document.createElement('img'); img.src=p.imagem; cover.appendChild(img);
+  art.appendChild(cover);
+  const meta = document.createElement('div'); meta.className='meta';
+  const title = document.createElement('div'); title.className='title'; title.textContent=p.titulo;
+  const subtitle = document.createElement('div'); subtitle.className='subtitle'; subtitle.textContent=p.autor+' | '+p.categoria;
+  meta.appendChild(title); meta.appendChild(subtitle); art.appendChild(meta);
+  const price = document.createElement('div'); price.className='price'; price.textContent=formatPrice(p.preco); art.appendChild(price);
+  const actions = document.createElement('div'); actions.className='actions';
+  const viewBtn = document.createElement('button'); viewBtn.textContent='Ver'; viewBtn.className='btn-ghost';
+  viewBtn.addEventListener('click',()=>openModal(p)); actions.appendChild(viewBtn);
+  const buyBtn = document.createElement('button'); buyBtn.textContent='Comprar'; buyBtn.className='btn-primary';
+  buyBtn.addEventListener('click',()=>addToCart(p)); actions.appendChild(buyBtn);
+
+  // Admin extra
+  if(isAdmin){
+    const extraBtn = document.createElement('button'); extraBtn.textContent='...';
+    extraBtn.className='btn-ghost';
+    extraBtn.addEventListener('click',()=>{
+      if(confirm('Deletar este eBook?')){
+        products = products.filter(px=>px.id!==p.id);
+        save(LS.PRODUCTS,products); renderProducts();
+      }
+    });
+    actions.appendChild(extraBtn);
+  }
+
+  art.appendChild(actions); return art;
+}
+
+// --- Renderizar produtos
+function renderProducts(filter=''){
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  const filtered = products.filter(p=>p.titulo.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(p=>grid.appendChild(createCard(p)));
+  document.getElementById('emptyMsg').style.display=filtered.length? 'none':'block';
+}
+renderProducts();
+
+// --- Modal
+function openModal(p){
+  document.getElementById('modalImg').src=p.imagem;
+  document.getElementById('modalTitle').textContent=p.titulo;
+  document.getElementById('modalAuthor').textContent=p.autor+' | '+p.categoria;
+  document.getElementById('modalDescription').textContent=p.descricao;
+  document.getElementById('modalPrice').textContent=formatPrice(p.preco);
+  document.getElementById('modalLink').href=p.link;
+  document.getElementById('modalBackdrop').style.display='flex';
+}
+document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop') e.target.style.display='none'})
+
+// --- Carrinho
+function updateCart(){ 
+  const cartItems = document.getElementById('cartItems'); cartItems.innerHTML='';
+  let total=0;
+  cart.forEach(p=>{
+    const item = document.createElement('div'); item.className='cart-item';
+    const img = document.createElement('img'); img.src=p.imagem;
+    const info = document.createElement('div'); info.className='info';
+    info.innerHTML=`<div>${p.titulo}</div><div>${formatPrice(p.preco)}</div>`;
+    const rem = document.createElement('button'); rem.textContent='✕'; rem.className='remove';
+    rem.addEventListener('click',()=>{cart=cart.filter(px=>px.id!==p.id);save(LS.CART,cart);updateCart()});
+    item.appendChild(img); item.appendChild(info); item.appendChild(rem);
+    cartItems.appendChild(item); total+=Number(p.preco);
+  });
+  document.getElementById('cartCount').textContent=cart.length;
+  document.getElementById('cartTotal').textContent=formatPrice(total);
+}
+function addToCart(p){
+  cart.push(p); save(LS.CART,cart); updateCart();
+}
+document.getElementById('openCart').addEventListener('click',()=>{document.getElementById('cartDrawer').classList.add('open');})
+document.getElementById('closeCart').addEventListener('click',()=>{document.getElementById('cartDrawer').classList.remove('open');})
+document.getElementById('checkoutBtn').addEventListener('click',()=>{
+  if(cart.length===0){alert('Carrinho vazio!'); return;}
+  orders.push({id:Date.now(),items:[...cart]}); save(LS.ORDERS,orders);
+  cart=[]; save(LS.CART,cart); updateCart(); alert('Compra finalizada com sucesso!');
+})
+
+// --- Formulário de venda
+document.getElementById('btnPreview').addEventListener('click',()=>{
+  const p = {
+    titulo:document.getElementById('titulo').value,
+    autor:document.getElementById('autor').value,
+    categoria:document.getElementById('categoria').value,
+    preco:document.getElementById('preco').value||0,
+    imagem:document.getElementById('imagem').value,
+    descricao:document.getElementById('descricao').value,
+    link:document.getElementById('productLink').value
+  };
+  const preview = document.getElementById('previewBox'); preview.innerHTML=''; preview.appendChild(createCard(p));
+});
+document.getElementById('formVender').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p = {
+    id:Date.now(),
+    titulo:document.getElementById('titulo').value,
+    autor:document.getElementById('autor').value,
+    categoria:document.getElementById('categoria').value,
+    preco:Number(document.getElementById('preco').value),
+    imagem:document.getElementById('imagem').value,
+    descricao:document.getElementById('descricao').value,
+    link:document.getElementById('productLink').value
+  };
+  products.push(p); save(LS.PRODUCTS,products); renderProducts(); alert('eBook publicado com sucesso!');
+  document.getElementById('formVender').reset(); document.getElementById('previewBox').innerHTML='Pré-visualização do card aparecerá aqui ao preencher os campos.';
+})
+
+// --- Pesquisa
+document.getElementById('searchInput').addEventListener('input',e=>{renderProducts(e.target.value)})
+document.getElementById('clearFilters').addEventListener('click',()=>{
+  document.getElementById('searchInput').value='';
+  renderProducts();
+})
+
+// --- Pedidos (admin/usuário)
+document.getElementById('openOrdersNav').addEventListener('click',()=>{
+  const list = document.getElementById('ordersList'); list.innerHTML='';
+  if(orders.length===0){list.innerHTML='<div class="empty">Nenhum pedido realizado.</div>'} 
+  else{
+    orders.forEach(o=>{
+      const div = document.createElement('div'); div.style.borderBottom='1px solid rgba(255,255,255,0.03)'; div.style.padding='8px 0';
+      div.innerHTML=`<strong>ID:</strong> ${o.id} <br><strong>Itens:</strong> ${o.items.map(i=>i.titulo).join(', ')}`;
+      list.appendChild(div);
+    })
+  }
+  document.getElementById('ordersBackdrop').style.display='flex';
+})
+document.getElementById('closeOrders').addEventListener('click',()=>{document.getElementById('ordersBackdrop').style.display='none'})
+updateCart();
+</script>
+</body>
+</html>
